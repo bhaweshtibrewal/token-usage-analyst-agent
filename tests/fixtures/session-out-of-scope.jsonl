@@ -1,0 +1,1 @@
+{"sessionId": "s9", "cwd": "/other/project", "timestamp": "2027-03-01T10:00:00Z", "type": "assistant", "message": {"id": "o1", "model": "model-a", "content": [{"type": "text", "text": "SECRET-TEXT-MARKER"}], "usage": {"input_tokens": 999999, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 1}}}

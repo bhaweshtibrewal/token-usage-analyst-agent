@@ -1,0 +1,14 @@
+{
+  "name": "token-usage-analyst-agent",
+  "description": "Measures how a team of AI agents spends tokens, for Claude Code usage and similar agent tools. Runs a shipped read-only, counts-only usage meter over JSONL transcripts (daily, weekly, carried files and one run), keeps fresh input, cache writes, cache hits and output apart, tracks peak context window per run, groups runs by a configurable task tag and adds an optional token cost view from a dated price table. Writes a weekly counts-only report and answers what one run cost with the command that printed the numbers. Use it for a weekly token report, a token cost question or a cache hits and context window check.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "token-usage-analyst-agent",
+      "source": "./",
+      "description": "Measures how a team of AI agents spends tokens, for Claude Code usage and similar agent tools. Runs a shipped read-only, counts-only usage meter over JSONL transcripts (daily, weekly, carried files and one run), keeps fresh input, cache writes, cache hits and output apart, tracks peak context window per run, groups runs by a configurable task tag and adds an optional token cost view from a dated price table. Writes a weekly counts-only report and answers what one run cost with the command that printed the numbers. Use it for a weekly token report, a token cost question or a cache hits and context window check."
+    }
+  ]
+}

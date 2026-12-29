@@ -1,0 +1,27 @@
+{
+  "description": "Token Usage Analyst Agent: AI token usage tracker, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It measures how a team of AI agents spends tokens, for Claude Code usage and similar agent tools. Free under Apache-2.0.",
+  "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
+  "topics": [
+    "token-usage",
+    "token-meter",
+    "llm-usage",
+    "llm-cost",
+    "ai-costs",
+    "usage-analytics",
+    "reporting",
+    "ai-ops",
+    "observability",
+    "agent-skills",
+    "claude-skills",
+    "claude-code-skill",
+    "agents-md",
+    "codex-skills",
+    "chatgpt-skills",
+    "gemini-skills",
+    "cursor-skills",
+    "copilot-skills",
+    "ai-agent-skills",
+    "xtarvrse"
+  ],
+  "social_preview": "assets/social-preview.png"
+}
