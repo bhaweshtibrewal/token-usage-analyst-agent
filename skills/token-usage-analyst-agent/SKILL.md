@@ -128,6 +128,7 @@ Done when the modes run on your data, the three-run check is written and the fie
 
 ### Decision rules
 
+- Before you write any money figure, or suggest removing a connection or skill, read `references/unused-and-list-price.md`.
 - The meter printed nothing for a question: answer "no data". Never estimate.
 - Peak context from the meter and from the tool differ: report both and mark it unresolved.
 - A price table is older than about three months: re-read the provider's pricing page before using the cost view.
@@ -194,6 +195,7 @@ paths or secrets.
 
 ## References
 
+- `references/unused-and-list-price.md`: money wording and the unused connections check.
 - `references/meter-spec.md`: what the meter computes and the rules built into its code.
 - `references/transcript-fields.md`: the fields it reads, other tools' formats and the field map.
 - `references/weekly-report.md`: the weekly report template, with optional team rules.
