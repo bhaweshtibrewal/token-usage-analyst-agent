@@ -26,7 +26,7 @@ Each connection can add tool names or schemas to every session.
 ```
 CONNECTION: <name>     OWNER: <project or person>     SET UP IN: <file>
 CALLS, LAST 30 DAYS: <n>     SESSIONS COVERED: <n>
-NAMED IN: <scripts, jobs or docs; "none found by <search>" if none>
+NAMED IN: <jobs, docs or scripts; "none found by [search]" if none>
 STARTS TODAY: yes | no
 PROPOSE: keep | park     RESTORE WITH: <command>
 ```
