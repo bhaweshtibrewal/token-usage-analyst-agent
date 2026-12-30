@@ -22,7 +22,8 @@ launches  export-feature=6  invoice-fix=4  untagged=9
 
 ## What the report says
 
-- 9 of 32 launches were untagged (28%). Under a third, so the tag tables stand, with a note.
+- 9 of 19 launches were untagged (47%, from the `launches` line: 6 + 4 + 9). Over a third, so this goes first and the
+  tag tables mean little until the share falls.
 - One run passed the 400,000 limit: the export feature's fourth run.
 - Cache reads are about 50 times fresh input. Cache hits are doing most of the work.
 - `carried` showed one 40 KB design file read whole by 14 runs. Sent to the context engineer to split.

@@ -38,7 +38,8 @@ Command: <meter call>. In-scope sessions counted: <n>.
 
 ## Report splits
 
-Add these to the report:
+The shipped meter does not print these. Add a counts-only mode for each one you want (same read-only, no-text rules as
+the other modes); a split without a mode is reported as "not measured". Add these to the report:
 
 - Main-session share against sub-agent share of all tokens.
 - The share used by the heaviest 10% of sessions.
@@ -51,6 +52,8 @@ Add these to the report:
 Re-measure the same numbers about two weeks after any rule change, and say whether each one moved.
 
 ## Compaction check per model
+
+This too needs a meter mode you add; until then it is "not measured".
 
 - Log the context size at every compaction event.
 - Flag any model that compacts far past its configured window. One model can ignore the setting while others obey

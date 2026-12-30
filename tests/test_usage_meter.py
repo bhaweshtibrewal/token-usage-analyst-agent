@@ -82,3 +82,17 @@ def test_bad_input():
 def test_lines_without_message_ids_each_count_once():
     r = rows(["run", "s3", "--transcripts", str(FIX), "--scope", "/work/noid"])[0]
     assert "calls=3" in r and "fresh_input=3" in r
+
+
+def test_daily_splits_a_run_that_spans_two_days(tmp_path=None):
+    import tempfile
+    def ev(mid, day, out):
+        return json.dumps({"sessionId": "sx", "cwd": "/work/app", "timestamp": f"2027-03-{day}T10:00:00Z",
+                           "type": "assistant", "message": {"id": mid, "model": "model-a", "content": [],
+                           "usage": {"input_tokens": 1, "cache_creation_input_tokens": 0,
+                                     "cache_read_input_tokens": 0, "output_tokens": out}}})
+    with tempfile.TemporaryDirectory() as d:
+        (pathlib.Path(d) / "x.jsonl").write_text("\n".join([ev("a", "01", 10), ev("b", "02", 20)]) + "\n")
+        r = rows(["daily", "--transcripts", d, "--scope", "/work/app"])
+    assert "day=2027-03-01" in r[0] and "output=10" in r[0] and "calls=1" in r[0]
+    assert "day=2027-03-02" in r[1] and "output=20" in r[1] and "calls=1" in r[1]

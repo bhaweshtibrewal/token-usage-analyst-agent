@@ -78,7 +78,7 @@ class Run:
         self.reads: set[str] = set()
 
 
-def load(args, fm) -> tuple[dict[str, Run], collections.Counter]:
+def load(args, fm, by_day=False) -> tuple[dict[str, Run], collections.Counter]:
     scopes = [pathlib.PurePath(s) for s in args.scope]
     tag_re = re.compile(args.tag_regex)
     suite_re = re.compile(args.suite_pattern) if args.suite_pattern else None
@@ -110,7 +110,8 @@ def load(args, fm) -> tuple[dict[str, Run], collections.Counter]:
                 agent = get(ev, fm["agent"])
                 sub = bool(get(ev, fm["sidechain"])) or bool(agent)
                 key = str(agent) if agent else session
-                run = runs.setdefault(key, Run(key, session, sub))
+                # daily view: one Run per (run, day), so a run spanning midnight is split, not counted in full twice
+                run = runs.setdefault(f"{key}@{ts}" if by_day else key, Run(key, session, sub))
                 if ts:
                     run.days.add(ts)
                 result_agent = get(ev, fm["launch_result_agent"])
@@ -151,9 +152,9 @@ def load(args, fm) -> tuple[dict[str, Run], collections.Counter]:
                     run.tokens[t] += v
                     run.by_model[model][t] += v
                 run.peak = max(run.peak, vals[0] + vals[1] + vals[2])
-    for key, tag in links.items():
-        if key in runs:
-            runs[key].tag = tag
+    for r in runs.values():
+        if r.key in links:
+            r.tag = links[r.key]
     return runs, launches
 
 
@@ -274,7 +275,7 @@ def main(argv=None) -> int:
     if a.field_map:
         fm.update(json.loads(pathlib.Path(a.field_map).read_text(encoding="utf-8")))
     prices = json.loads(pathlib.Path(a.prices).read_text(encoding="utf-8")) if a.prices else None
-    runs, launches = load(a, fm)
+    runs, launches = load(a, fm, by_day=(a.mode == "daily"))
     out: dict = {"mode": a.mode, "rows": []}
     all_runs = list(runs.values())
     if a.mode == "daily":

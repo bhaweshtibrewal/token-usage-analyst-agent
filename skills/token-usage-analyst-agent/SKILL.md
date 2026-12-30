@@ -134,9 +134,11 @@ Done when the modes run on your data, the three-run check is written and the fie
 - More than a third of launches are untagged: say so first. Tag-based tables mean little until that falls.
 - A team rule flag is not set: leave that table out. Do not invent a threshold.
 
-**Splits that show where tokens go.** Each report also gives the main-session share, the heaviest sessions' share,
-starting load, steps above the warn and hard lines, forks, top-effort steps, browser calls in the main session and
-compaction size per model. See `references/weekly-report.md`. Re-measure about two weeks after any rule change.
+**Splits that show where tokens go.** The shipped meter prints totals, peaks, tag rows, `past_limit` and the team rule
+counts, but not the splits in `references/weekly-report.md` (main-session share, heaviest sessions' share, starting
+load, steps above the warn and hard lines, forks, top-effort steps, browser calls, compaction size per model). Report a
+split only if you added a counts-only mode to the meter that prints it; otherwise write "not measured" against it, never
+an estimate. Re-measure about two weeks after any rule change.
 
 ## Outputs
 
@@ -153,7 +155,7 @@ compaction size per model. See `references/weekly-report.md`. Re-measure about t
 - [ ] The four token kinds are never added together.
 - [ ] The cost view shows the price table's read date.
 - [ ] Team rule tables appear only when their flags were set.
-- [ ] The report split main session from sub-agents and logged context size at every compaction, per model.
+- [ ] Each split in the report came from a meter mode that printed it; the rest say "not measured".
 
 ## Hand-offs
 
