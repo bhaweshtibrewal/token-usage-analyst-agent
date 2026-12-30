@@ -117,27 +117,27 @@
 <line x1="1161.5" y1="313.9" x2="1221.8" y2="294.5" stroke="#4FD8C6" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="1193.4" y1="135.6" x2="1167.6" y2="104.0" stroke="#4FD8C6" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="1193.4" y1="135.6" x2="1184.5" y2="257.1" stroke="#4FD8C6" stroke-opacity="0.35" stroke-width="1.2"/>
-<circle cx="716.4" cy="265.4" r="20" fill="url(#halo)"/>
+<circle cx="716.4" cy="265.4" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="716.4" cy="265.4" r="4.2" fill="#4FD8C6"/>
-<circle cx="716.4" cy="265.4" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="1184.5" cy="257.1" r="20" fill="url(#halo)"/>
+<circle cx="716.4" cy="265.4" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="1184.5" cy="257.1" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="1184.5" cy="257.1" r="4.2" fill="#4FD8C6"/>
-<circle cx="1184.5" cy="257.1" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="1167.6" cy="104.0" r="20" fill="url(#halo)"/>
+<circle cx="1184.5" cy="257.1" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="1167.6" cy="104.0" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="1167.6" cy="104.0" r="4.2" fill="#4FD8C6"/>
-<circle cx="1167.6" cy="104.0" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="807.3" cy="341.3" r="20" fill="url(#halo)"/>
+<circle cx="1167.6" cy="104.0" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="807.3" cy="341.3" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="807.3" cy="341.3" r="4.2" fill="#4FD8C6"/>
-<circle cx="807.3" cy="341.3" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="1221.8" cy="294.5" r="20" fill="url(#halo)"/>
+<circle cx="807.3" cy="341.3" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="1221.8" cy="294.5" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="1221.8" cy="294.5" r="4.2" fill="#4FD8C6"/>
-<circle cx="1221.8" cy="294.5" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="1161.5" cy="313.9" r="20" fill="url(#halo)"/>
+<circle cx="1221.8" cy="294.5" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="1161.5" cy="313.9" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="1161.5" cy="313.9" r="4.2" fill="#4FD8C6"/>
-<circle cx="1161.5" cy="313.9" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
-<circle cx="1193.4" cy="135.6" r="20" fill="url(#halo)"/>
+<circle cx="1161.5" cy="313.9" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
+<circle cx="1193.4" cy="135.6" r="20" fill="#4FD8C6" fill-opacity=".14"/>
 <circle cx="1193.4" cy="135.6" r="4.2" fill="#4FD8C6"/>
-<circle cx="1193.4" cy="135.6" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".45"/>
+<circle cx="1193.4" cy="135.6" r="9" fill="none" stroke="#4FD8C6" stroke-opacity=".5"/>
 <circle cx="699.4" cy="48.6" r="0.5" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="580.5" cy="167.1" r="0.5" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="1114.3" cy="19.0" r="0.9" fill="#7C776E" fill-opacity=".5"/>
@@ -201,9 +201,9 @@
 <rect width="1280" height="400" fill="url(#fade)"/>
 </g>
 <rect x=".5" y=".5" width="1279" height="399" rx="18" fill="none" stroke="#2A2A31"/>
-<rect x="56" y="52" width="314" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
+<rect x="56" y="52" width="440" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
 <circle cx="73" cy="67" r="4.5" fill="#4FD8C6"/>
-<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">XTARVRSE SKILLS  ·  OPERATIONS</text>
+<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">BHAWESH TIBREWAL  ·  AI AGENT  ·  OPERATIONS</text>
 <text x="53" y="186" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="-1.6" fill="#F6F3EC">Token Usage Analyst Agent</text>
 <text x="56" y="231" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#B9B4AA">A read-only token meter and weekly counts by role and task</text>
 <rect x="56.5" y="303.5" width="604" height="41" rx="20" fill="#15151A" stroke="#2A2A31"/>
