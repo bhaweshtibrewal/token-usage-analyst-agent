@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/token-usage-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/token-usage-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,9 +19,25 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Token Usage Analyst Agent** is a free, open-source AI agent skill. It builds and runs a read-only agent token meter and writes weekly counts-only reports by role and task tag with a command beside every figure. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Token Usage Analyst Agent** is a free, open-source AI agent skill. It shows where the tokens of your AI agents go, which part is out of line and what to try first, with a read-only meter and a command beside every figure. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**Where do my tokens go, and which part is out of line?** One command in your project folder:
+
+```text
+$ python3 scripts/usage_meter.py why
+[ok] helpers against the main session: 2% of cost
+[LOOK] cache writes: 60% of cost
+    threshold 40%
+    do: look for a break, a model switch or many short sessions with a large start; clear or hand over before a break
+[LOOK] starting load of a session (median): 38,010 tokens
+[LOOK] calls above 200,000 tokens of context: 15% of 240 calls
+[ok] largest tool results: Bash 4,000 tokens, 0 over 10,000
+```
+
+Shortened, from the invented logs in `examples/acme`. Eight splits, each with a threshold and one change to try. It reads Claude
+Code logs of this folder only and never prints text. It cannot see pictures or whether a run was needed.
 
 <h3>What one task cost</h3>
 
@@ -52,18 +68,18 @@ Transcripts from a folder you did not name are skipped. No match gives "no data"
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-The skill turns your coding agent into a token usage analyst for a team of AI agents. It:
+The skill shows where the tokens of your AI agents go. It:
 
-1. Ships a read-only, counts-only usage meter (`scripts/usage_meter.py`, standard library only) with daily, weekly, carried and run modes over JSONL transcripts.
-2. Keeps the four token kinds apart (fresh input, cache writes, cache hits and output) and tracks peak context window per run.
-3. Groups runs by a configurable task tag (`--tag-regex`; untagged otherwise).
-4. Adds an optional token cost view from a dated price table, still printed per token kind.
-5. Turns team-specific rules (a hard context limit, whole-suite test runs, messages between agents) into opt-in flags.
-6. Writes a weekly counts-only report and appends a usage ledger so history survives transcript cleanup.
-7. Answers one-off questions with the exact command that printed the numbers.
+1. **Answers "why" on day one.** `scripts/usage_meter.py why` prints eight splits, each with a threshold and a first change.
+2. Weighs every token by its list price, because cached tokens look huge and cost little.
+3. Counts daily, weekly, per task tag, per run and the files many runs read.
+4. Counts one API call once, also when it is logged on several lines or copied by a resumed session.
+5. Keeps to the project you name. A session belongs to the folder it started in.
+6. Adds an optional cost view from a dated price table, still printed per kind of token.
+7. Turns team rules (a hard context limit, whole-suite test runs, messages between agents) into flags you set.
 
-It never prints transcript text. The references folder holds the meter spec, the transcript fields and field map, the
-weekly report template and a worked example. Run the tests with `python3 -I tests/run_all.py`.
+It never prints transcript text and never says all is fine when nothing was read. Run the tests with
+`python3 -I tests/run_all.py`.
 
 </details>
 
@@ -113,30 +129,28 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/token-usage-analyst-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It finds your transcripts folder and reads one sample for tool names, then asks which folders are in scope and where the hard line sits. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+You get the eight splits first, before any question. Then the skill reads `.crew/profile.md` (shared by every crew member) and
+`.crew/token-usage-analyst-agent.md` if they exist and asks at most 2 short questions with defaults: which other project folders count and
+at what size a session is too long. Skip any question, or say "reconfigure" later. No secrets are stored, only
+environment variable names.
 
 ## How it works
 
-1. The skill is one folder: `skills/token-usage-analyst-agent/SKILL.md` plus 4 reference files and one script that load only when a step needs them.
+1. The skill is one folder: `skills/token-usage-analyst-agent/SKILL.md` plus 6 reference files and one script that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+4. The skill is Markdown and one Python script (standard library, no network, reads only): no binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- **Counts only.** Output numbers, ids, task tags, file paths and tool names. Transcript text is never shown or saved.
-- **Scope.** Read only the transcript folders for the projects in scope. Skip any session whose working folder is out
-  of scope, after reading only that field. The meter enforces this in code.
-- **Keep the token kinds separate:** fresh input, cache writes, cache hits and output. Never add them into one number.
-  The cost view prices each kind and still prints them separately.
-- **No typed numbers.** If the meter did not print it, it does not go in the report. "No data" is a valid answer.
-- Leave transcripts where they are, untouched. Keep secrets out of all output.
-- Stay inside your own budget. When you reach it, write your hand-off and stop.
+- Counts only: numbers, ids, tags, file names and tool names. Transcript text is never shown or saved.
+- If the meter did not print it, it does not go in the report. "No data" and "not measured" are answers.
+- The four kinds of token (fresh input, cache write, cache read, output) stay apart. Compare them only by cost, as `why` does.
+- A share of cost uses list prices with a date. It is "worth about", never "your bill" (`references/unused-and-list-price.md`).
+- Thresholds are rules of thumb. Say so when one decides something.
+- Only projects in scope. A session belongs to the folder it started in.
 
 </details>
 
@@ -147,19 +161,20 @@ From `SKILL.md`, word for word:
 
 The skill loads when a request looks like one of these:
 
-- "Build a usage meter for our agent transcripts."
+- "Where do my tokens go?"
+- "Why did this week cost so much more?"
+- "What did this one session cost?"
 - "Write this week's token report."
-- "Which runs went past their context limit?"
-- "How much did this one run use?"
 - "Which files get read in full by many runs?"
+- "How good are our cache hits?"
 
 ## Example prompts
 
 ```text
-Build a read-only usage meter for our agent transcripts, counts only.
-Write this week's token report from the meter's weekly mode.
-How much context did the run tagged [export-feature] peak at, and what did it cost?
-How good are our cache hits this week? Use the meter, counts only.
+Run the meter on this project and tell me the one split that is most out of line.
+Compare this month with last month: same eight splits, only what moved.
+What did the task [invoice-fix] use, per kind of token? Show the command.
+Write the weekly report with a command beside every table.
 ```
 
 </details>
@@ -205,7 +220,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Token Usage Analyst Agent?
 
-Token Usage Analyst Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It builds and runs a read-only agent token meter and writes weekly counts-only reports by role and task tag with a command beside every figure.
+Token Usage Analyst Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It shows where the tokens of your AI agents go, which part is out of line and what to try first, with a read-only meter and a command beside every figure.
 
 ### Is Token Usage Analyst Agent a Claude skill?
 
@@ -303,6 +318,7 @@ CITATION.cff                      how to cite this repo
 export CHECK_BANNED_WORDS=path/to/banned-words.txt   # your own private list, one word per line, never committed
 python3 tools/check_repo.py --generic   # --generic: the video-study checks (post ids, view counts, captions) are off
 gitleaks detect --source .
+python3 tests/run_all.py   # the tests: standard library only, no network
 pip install skills-ref && agentskills validate skills/token-usage-analyst-agent   # the skills-ref package installs agentskills
 ```
 

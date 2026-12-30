@@ -1,7 +1,7 @@
 {
   "name": "token-usage-analyst-agent",
-  "description": "Use when you want to know where AI agent tokens go: a weekly token report for Claude Code or a similar agent tool, what one run or feature cost, how good the cache hits are, which runs came close to the context window limit or which files many runs keep reading. Also for setting up a usage meter over JSONL transcripts and grouping runs by task tag. A read-only script prints counts and never the text of a conversation. It keeps fresh input, cache writes, cache reads and output apart. Not for deciding what to change (use token-optimization-lead-agent) or metering your product's customers (use usage-metering-engineer-agent).",
-  "version": "0.5.0",
+  "description": "Use when you want to know where AI agent tokens go and why a week cost more: a weekly token report for Claude Code or a similar agent tool, what one run or feature cost, how good the cache hits are, which runs came close to the context window limit or which files many runs keep reading. Also for setting up a usage meter over JSONL transcripts and grouping runs by task tag. A read-only script prints eight splits with a threshold and a first change each, and never the text of a conversation. It keeps fresh input, cache writes, cache reads and output apart. Not for ranking what to save in dollars (use token-optimization-lead-agent) or taking one dear run apart (use usage-metering-engineer-agent).",
+  "version": "0.6.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

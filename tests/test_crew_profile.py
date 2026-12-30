@@ -9,7 +9,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "skills" / "token-usage-analyst-agent" / "scripts"
 CASES = {
-    "usage_meter.py": (lambda tmp: ['daily', '--transcripts', tmp, '--scope', tmp], (0, 1), "context_hard_line", "--hard-limit", "400000", []),
+    "usage_meter.py": (lambda tmp: ['daily', '--transcripts', tmp, '--scope', tmp], (2,), "context_hard_line", "--hard-limit", "400000", []),
 }
 
 

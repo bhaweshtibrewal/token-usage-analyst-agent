@@ -5,18 +5,25 @@ Python standard library only. It reads transcript files and prints numbers, ids,
 It never prints or saves message text, tool inputs (beyond a file path) or tool results. It never writes a file.
 
 Modes:
+    why              where the tokens go: eight splits, each with a threshold and the change that fits
     daily            one line per day
     weekly           per ISO week: totals, then one row per task tag
     carried          files read whole by at least --min-runs runs
     run <id>         one run, session or tag
 
 Examples:
+    python3 usage_meter.py why                       # this folder's Claude Code logs
+    python3 usage_meter.py why --all-projects --since 2026-12-01
     python3 usage_meter.py weekly --transcripts ~/agent-logs --scope /work/my-project
     python3 usage_meter.py run export-feature --transcripts ~/agent-logs --scope /work/my-project
     python3 usage_meter.py daily --transcripts logs --scope /work/app --hard-limit 400000 --prices prices.json
 
 Field names follow Claude Code style transcripts by default. Other tools name fields differently: pass
 --field-map a JSON file that overrides any key of FIELD_MAP below. Confirm field names on your own files first.
+
+A session belongs to the folder it started in. Limits: tool output is estimated at 4 characters per token, pictures are not
+counted and it cannot tell whether a run was needed.
+Exit codes: 0 printed, 1 no run with that id, 2 nothing was read or an option is wrong. Never 0 when nothing was read.
 """
 from __future__ import annotations
 
@@ -44,6 +51,11 @@ FIELD_MAP = {
     "usage_cache_read": "message.usage.cache_read_input_tokens",
     "usage_output": "message.usage.output_tokens",
     "launch_result_agent": "toolUseResult.agentId",
+    "usage_cache_write_1h": "message.usage.cache_creation.ephemeral_1h_input_tokens",
+    "subtype": "subtype",
+    "compact_subtype": "compact_boundary",
+    "compact_size": "compactMetadata.preTokens",
+    "effort": "effort",
 }
 TYPES = ("fresh_input", "cache_write", "cache_read", "output")
 DEFAULT_TAG_REGEX = r"^\s*\[([A-Za-z0-9_.:-]+)\]"
@@ -76,33 +88,67 @@ class Run:
         self.suite_runs = 0
         self.messages = 0
         self.reads: set[str] = set()
+        self.records: list[dict] = []   # one per call, in log order: model, vals, w1h, effort
+        self.results: list[tuple] = []  # (tool, estimated tokens)
+        self.compactions: list[tuple] = []  # (model in use, size before)
 
 
-def load(args, fm, by_day=False) -> tuple[dict[str, Run], collections.Counter]:
+def result_tokens(content) -> int:
+    if isinstance(content, str):
+        return len(content) // 4
+    if isinstance(content, list):
+        return sum(len(b["text"]) for b in content if isinstance(b, dict) and isinstance(b.get("text"), str)) // 4
+    return 0
+
+
+def bucket(day: str, by: str) -> str:
+    """The part of a run's key that splits it, so a run over two days or two weeks is not counted whole in one."""
+    if not by:
+        return ""
+    try:
+        y, w, _ = dt.date.fromisoformat(day).isocalendar()
+    except ValueError:
+        return "@no date"
+    return f"@{day}" if by == "day" else f"@{y}-W{w:02d}"
+
+
+def load(args, fm, by="") -> tuple[dict[str, Run], collections.Counter, collections.Counter]:
     scopes = [pathlib.PurePath(s) for s in args.scope]
     tag_re = re.compile(args.tag_regex)
     suite_re = re.compile(args.suite_pattern) if args.suite_pattern else None
     launch_tools = {t.strip() for t in args.launch_tools.split(",")}
     read_tools = {t.strip() for t in args.read_tools.split(",")}
     runs: dict[str, Run] = {}
-    launches = collections.Counter()
+    launches, stats = collections.Counter(), collections.Counter()
     pending: dict[str, str] = {}   # launch tool_use id -> tag
     links: dict[str, str] = {}     # agent run key -> tag
-    for path in sorted(pathlib.Path(args.transcripts).rglob("*.jsonl")):
-        seen_msgs: set[str] = set()
+    owner: dict[str, pathlib.Path] = {}  # call id -> the file that holds it first; a resumed session copies old lines
+    for path in sorted(pathlib.Path(args.transcripts).expanduser().rglob("*.jsonl")):
+        stats["files"] += 1
+        started_inside = None
+        calls_here: dict[str, dict] = {}
+        tools: dict[str, str] = {}
+        model_now = "unknown"
         with open(path, encoding="utf-8", errors="replace") as fh:
             for lineno, raw in enumerate(fh, 1):
                 try:
                     ev = json.loads(raw)
                 except ValueError:
+                    stats["bad_lines"] += bool(raw.strip())
                     continue
                 if not isinstance(ev, dict):
                     continue
                 cwd = get(ev, fm["cwd"])
-                if cwd is not None and not in_scope(cwd, scopes):
-                    break  # out of scope: skip the whole file after reading only this field
                 if cwd is None:
                     continue
+                inside = args.all_projects or in_scope(cwd, scopes)
+                if started_inside is None:
+                    started_inside = inside
+                    stats["in_scope" if inside else "out_of_scope"] += 1
+                if not started_inside:
+                    break  # the session started outside: skip the whole file after reading only this field
+                if not inside:
+                    stats["lines_in_another_folder"] += 1  # still this session's work, so it is counted and said
                 ts = str(get(ev, fm["timestamp"]) or "")[:10]
                 if args.since and ts < args.since or args.until and ts > args.until:
                     continue
@@ -110,23 +156,31 @@ def load(args, fm, by_day=False) -> tuple[dict[str, Run], collections.Counter]:
                 agent = get(ev, fm["agent"])
                 sub = bool(get(ev, fm["sidechain"])) or bool(agent)
                 key = str(agent) if agent else session
-                # daily view: one Run per (run, day), so a run spanning midnight is split, not counted in full twice
-                run = runs.setdefault(f"{key}@{ts}" if by_day else key, Run(key, session, sub))
+                assistant = get(ev, fm["type"]) == fm["assistant_type"]
+                mid = str(get(ev, fm["message_id"]) or f"{path}:{lineno}")  # no id: each line is its own call
+                if assistant and owner.setdefault(mid, path) != path:
+                    stats["copied_calls"] += 1
+                    continue
+                run = runs.setdefault(key + bucket(ts, by), Run(key, session, sub))
                 if ts:
                     run.days.add(ts)
+                if get(ev, fm["subtype"]) == fm["compact_subtype"]:
+                    run.compactions.append((model_now, int(get(ev, fm["compact_size"]) or 0)))
                 result_agent = get(ev, fm["launch_result_agent"])
                 content = get(ev, fm["content"])
-                blocks = content if isinstance(content, list) else []
-                if result_agent:
-                    for b in blocks:
-                        if isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id") in pending:
+                blocks = [x for x in content if isinstance(x, dict)] if isinstance(content, list) else []
+                for b in blocks:
+                    if b.get("type") == "tool_result":
+                        if result_agent and b.get("tool_use_id") in pending:
                             links[str(result_agent)] = pending[b["tool_use_id"]]
-                if get(ev, fm["type"]) != fm["assistant_type"]:
+                        run.results.append((tools.get(str(b.get("tool_use_id")), "unknown tool"), result_tokens(b.get("content"))))
+                if not assistant:
                     continue
                 for b in blocks:
-                    if not isinstance(b, dict) or b.get("type") != "tool_use":
+                    if b.get("type") != "tool_use":
                         continue
-                    name, inp = b.get("name"), b.get("input") or {}
+                    name, inp = b.get("name"), b.get("input") if isinstance(b.get("input"), dict) else {}
+                    tools[str(b.get("id"))] = re.sub(r"[^A-Za-z0-9_.-]", "?", str(name))[:48]
                     if name in launch_tools:
                         m = tag_re.search(str(inp.get("description", "")))
                         tag = m.group(1) if m else "untagged"
@@ -138,24 +192,135 @@ def load(args, fm, by_day=False) -> tuple[dict[str, Run], collections.Counter]:
                         run.suite_runs += 1
                     if args.message_tool and name == args.message_tool:
                         run.messages += 1
-                mid = str(get(ev, fm["message_id"]) or f"{path.name}:{lineno}")  # no id: each line is its own call
-                if mid in seen_msgs:
-                    continue  # one API call can be written as several lines; count it once
-                seen_msgs.add(mid)
                 vals = [int(get(ev, fm[k]) or 0) for k in ("usage_input", "usage_cache_write", "usage_cache_read",
                                                             "usage_output")]
                 if not any(vals):
                     continue
-                run.calls.add(mid)
-                model = str(get(ev, fm["model"]) or "unknown")
-                for t, v in zip(TYPES, vals):
-                    run.tokens[t] += v
-                    run.by_model[model][t] += v
-                run.peak = max(run.peak, vals[0] + vals[1] + vals[2])
+                model_now = str(get(ev, fm["model"]) or "unknown")
+                rec = {"id": mid, "model": model_now, "vals": vals, "w1h": int(get(ev, fm["usage_cache_write_1h"]) or 0),
+                       "effort": str(get(ev, fm["effort"]) or "")}
+                if mid in calls_here:
+                    calls_here[mid].update(rec)  # one call written as several lines: the last line has the full count
+                else:
+                    calls_here[mid] = rec
+                    run.records.append(rec)
     for r in runs.values():
+        for rec in r.records:
+            r.calls.add(rec["id"])
+            for t, v in zip(TYPES, rec["vals"]):
+                r.tokens[t] += v
+                r.by_model[rec["model"]][t] += v
+            r.peak = max(r.peak, sum(rec["vals"][:3]))
         if r.key in links:
             r.tag = links[r.key]
-    return runs, launches
+    return runs, launches, stats
+
+
+HERE = pathlib.Path(__file__).resolve().parent
+PRICE_KEYS = ("input", "cache_write", "cache_read", "output")
+
+
+def load_prices(path) -> dict:
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))
+    models = data.get("models") if isinstance(data, dict) else None
+    if not isinstance(models, dict) or not models:
+        raise ValueError('it has no "models"')
+    for name, row in models.items():
+        for k in PRICE_KEYS:
+            if not isinstance(row, dict) or isinstance(row.get(k), bool) or not isinstance(row.get(k), (int, float)):
+                raise ValueError(f"no number for {name}: {k}. Each model needs {', '.join(PRICE_KEYS)}")
+    return data
+
+
+def list_prices() -> dict:
+    return json.loads((HERE / "prices.json").read_text(encoding="utf-8"))["models"]
+
+
+def model_key(name: str) -> str:
+    m = re.search(r"(fable|mythos|opus|sonnet|haiku)-(\d{1,2})(?:-(\d{1,2}))?(?!\d)", name.lower())
+    return f"{m[1]}-{m[2]}" + (f".{m[3]}" if m[3] else "") if m else name
+
+
+def weigh(rec, prices) -> list[float] | None:
+    """One call in list dollars per kind: fresh input, cache write, cache read, output. None: no price for the model."""
+    row = prices.get(model_key(rec["model"]))
+    if not row:
+        return None
+    new, write, read, out = rec["vals"]
+    if "over_100k" in row and new + write + read > 100_000:
+        row = row["over_100k"]
+    w1h = min(write, rec["w1h"])
+    return [x / 1e6 for x in (new * row["input"], (write - w1h) * row["write_5m"] + w1h * row["write_1h"],
+                              read * row["read"], out * row["output"])]
+
+
+def why(runs, args) -> list[list[str]]:
+    """Eight splits. Shares are shares of cost: each kind of token weighed by its list price, never raw sums."""
+    prices = list_prices()
+    cost, unpriced, kinds = {}, collections.Counter(), [0.0] * 4
+    for r in runs:
+        cost[id(r)] = 0.0
+        for rec in r.records:
+            w = weigh(rec, prices)
+            if w is None:
+                unpriced[rec["model"]] += 1
+                continue
+            cost[id(r)] += sum(w)
+            kinds = [a + b for a, b in zip(kinds, w)]
+    total = sum(cost.values())
+    recs = [x for r in runs for x in r.records]
+    rows = []
+
+    def line(name, value, limit, over, fix):
+        mark = "LOOK" if over else "ok" if over is not None else "not measured"
+        rows.append([f"[{mark}] {name}: {value}", f"threshold {limit}"] + ([f"do: {fix}"] if over else []))
+
+    def share(x):
+        return f"{x / total:.0%} of cost" if total else "no price"
+
+    helpers = sum(cost[id(r)] for r in runs if r.sub)
+    line("helpers against the main session", share(helpers), "50%", helpers > 0.5 * total if total else None,
+         "one narrow question per helper, a smaller model for the ones that only read")
+    per = collections.Counter()
+    for r in runs:
+        per[r.session] += cost[id(r)]
+    top = per.most_common(max(1, len(per) // 10))
+    big = sum(v for _, v in top)
+    line("heaviest tenth of the sessions", f"{share(big)} in {len(top)} of {len(per)} (" + ", ".join(k[:8] for k, _ in top[:3]) + ")",
+         "50%, from 10 sessions", big > 0.5 * total if total and len(per) >= 10 else None, "run this script with: run <session id>, then split that kind of work")
+    line("cache writes", share(kinds[1]), "40%", kinds[1] > 0.4 * total if total else None,
+         "look for a break, a model switch or many short sessions with a large start; clear or hand over before a break")
+    starts = sorted(sum(r.records[0]["vals"][:3]) for r in runs if r.records and not r.sub)
+    mid = starts[len(starts) // 2] if starts else 0
+    line("starting load of a session (median)", f"{mid:,} tokens" if starts else "no main session", "30,000",
+         mid > 30_000 if starts else None, "list what loads before you type with /context, then move or switch off the largest")
+    above = sum(1 for x in recs if sum(x["vals"][:3]) > args.warn_line)
+    line(f"calls above {args.warn_line:,} tokens of context", f"{above / len(recs):.0%} of {len(recs)} calls", "10%", above > 0.1 * len(recs),
+         "save state in a file at that line, clear and go on from the file")
+    tools = collections.defaultdict(list)
+    for r in runs:
+        for tool, n in r.results:
+            tools[tool].append(n)
+    worst = sorted(((max(v), sum(1 for n in v if n > 10_000), k) for k, v in tools.items()), reverse=True)[:3]
+    line("largest tool results", ", ".join(f"{k} {m:,} tokens, {c} over 10,000" for m, c, k in worst) or "none seen", "10,000 tokens each",
+         bool(worst and worst[0][1]) if worst else None, "ask for the last 100 lines, a filter or a count")
+    count = collections.Counter(p for r in runs for p in r.reads)
+    many = [(n, re.split(r"[\\/]", p)[-1]) for p, n in count.most_common() if n >= args.min_runs]
+    line(f"files read by {args.min_runs} or more runs", ", ".join(f"{f} {n} runs" for n, f in many[:3]) or "none", "none", bool(many),
+         "one page of facts with line numbers, or tell the agent which part to open")
+    effort = [x["effort"] for x in recs if x["effort"]]
+    high = sum(1 for e in effort if e in ("max", "xhigh"))
+    line("calls at the top effort levels", f"{high / len(effort):.0%}" if effort else "not in these logs", "30%",
+         high > 0.3 * len(effort) if effort else None, "a lower effort for simple work; try 10 tasks on both first")
+    sizes = collections.defaultdict(list)
+    for r in runs:
+        for model, size in r.compactions:
+            sizes[model].append(size)
+    for model, v in sorted(sizes.items()):
+        rows.append([f"[info] compactions on {model}: {len(v)}", f"largest context before one {max(v):,}"])
+    if unpriced:
+        rows.append(["[note] no price, left out of every share: " + ", ".join(f"{m} ({n} calls)" for m, n in unpriced.items())])
+    return rows
 
 
 def cost_columns(runs, prices) -> list[str]:
@@ -169,7 +334,7 @@ def cost_columns(runs, prices) -> list[str]:
                 per["unpriced_calls_models"] += 1
                 continue
             for t, k in zip(TYPES, ("input", "cache_write", "cache_read", "output")):
-                per[t] += c[t] * float(p.get(k, 0)) / 1_000_000
+                per[t] += c[t] * float(p[k]) / 1_000_000
     cols = [f"cost_{t}={per[t]:.4f}" for t in TYPES]
     if per["unpriced_calls_models"]:
         cols.append(f"unpriced_model_rows={per['unpriced_calls_models']}")
@@ -247,10 +412,13 @@ def _with_crew_profile(argv):
 def main(argv=None) -> int:
     argv = _with_crew_profile(sys.argv[1:] if argv is None else list(argv))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["daily", "weekly", "carried", "run"])
+    ap.add_argument("mode", choices=["why", "daily", "weekly", "carried", "run"])
     ap.add_argument("run_id", nargs="?", help="for mode run: a run id, session id or tag")
-    ap.add_argument("--transcripts", required=True, help="folder of .jsonl transcripts (searched recursively)")
-    ap.add_argument("--scope", action="append", required=True, help="project folder in scope (repeatable)")
+    ap.add_argument("--transcripts", default="~/.claude/projects",
+                    help="folder of .jsonl transcripts (searched recursively; default: Claude Code's folder)")
+    ap.add_argument("--scope", action="append", help="project folder in scope (repeatable; default: the folder you are in)")
+    ap.add_argument("--all-projects", action="store_true", help="count every project in the transcripts folder")
+    ap.add_argument("--warn-line", type=int, default=200_000, help="why: context size above which a call is counted as heavy")
     ap.add_argument("--since", help="YYYY-MM-DD")
     ap.add_argument("--until", help="YYYY-MM-DD")
     ap.add_argument("--tag-regex", default=DEFAULT_TAG_REGEX,
@@ -268,17 +436,38 @@ def main(argv=None) -> int:
     if a.mode == "run" and not a.run_id:
         print("mode run needs a run id, session id or tag", file=sys.stderr)
         return 2
-    if not pathlib.Path(a.transcripts).is_dir():
+    for day in (a.since, a.until):
+        if day and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            print(f"{day} is not a date like 2026-12-31", file=sys.stderr)
+            return 2
+    if not pathlib.Path(a.transcripts).expanduser().is_dir():
         print(f"no such folder: {a.transcripts}", file=sys.stderr)
         return 2
+    a.scope = a.scope or [str(pathlib.Path.cwd())]
     fm = dict(FIELD_MAP)
-    if a.field_map:
-        fm.update(json.loads(pathlib.Path(a.field_map).read_text(encoding="utf-8")))
-    prices = json.loads(pathlib.Path(a.prices).read_text(encoding="utf-8")) if a.prices else None
-    runs, launches = load(a, fm, by_day=(a.mode == "daily"))
-    out: dict = {"mode": a.mode, "rows": []}
+    try:
+        if a.field_map:
+            fm.update(json.loads(pathlib.Path(a.field_map).read_text(encoding="utf-8")))
+        prices = load_prices(a.prices) if a.prices else None
+    except (OSError, ValueError) as e:
+        print(f"price table or field map: {e}", file=sys.stderr)
+        return 2
+    runs, launches, stats = load(a, fm, by={"daily": "day", "weekly": "week"}.get(a.mode, ""))
+    read = (f"read: {stats['files']} files, {stats['in_scope']} in scope, {stats['out_of_scope']} from another folder"
+            + (f", {stats['lines_in_another_folder']} lines run in another folder and counted" if stats["lines_in_another_folder"] else "")
+            + (f", {stats['copied_calls']} copied lines left out" if stats["copied_calls"] else "")
+            + (f", {stats['bad_lines']} lines not readable" if stats["bad_lines"] else ""))
+    if not any(r.records for r in runs.values()):
+        print(f"no data: {stats['files']} files read, {stats['in_scope']} in scope\n"
+              + ("No model call between the dates given" if stats["in_scope"] and (a.since or a.until) else "No model call in them"
+                 if stats["in_scope"] else "Try --scope <folder> or --all-projects"), file=sys.stderr)
+        return 2
+    out: dict = {"mode": a.mode, "read": read, "rows": []}
     all_runs = list(runs.values())
-    if a.mode == "daily":
+    undated = sum(len(r.calls) for r in all_runs if not r.days)
+    if a.mode == "why":
+        out["rows"] = why(all_runs, a)
+    elif a.mode == "daily":
         days = sorted({d for r in all_runs for d in r.days})
         for d in days:
             rs = [r for r in all_runs if d in r.days]
@@ -286,7 +475,7 @@ def main(argv=None) -> int:
     elif a.mode == "weekly":
         weeks = collections.defaultdict(list)
         for r in all_runs:
-            for d in sorted(r.days)[:1]:
+            for d in sorted(r.days)[:1]:  # a run is already split by week, so its first day names the week
                 y, w, _ = dt.date.fromisoformat(d).isocalendar()
                 weeks[f"{y}-W{w:02d}"].append(r)
         for wk in sorted(weeks):
@@ -303,14 +492,23 @@ def main(argv=None) -> int:
                 out["rows"].append([f"runs={n}", f"file={p}"])
     else:
         rs = [r for r in all_runs if a.run_id in (r.key, r.session, r.tag)]
+        if not rs:
+            print(f"no run, session or tag called {a.run_id}. {read}, {len(all_runs)} runs", file=sys.stderr)
+            return 1
         out["rows"].append([f"match={a.run_id}"] + totals(rs) + team_columns(rs, a) + cost_columns(rs, prices))
     if a.json:
         print(json.dumps(out, indent=2))
     else:
         for row in out["rows"]:
-            print("  ".join(row))
+            print("\n    ".join(row) if a.mode == "why" else "  ".join(row))
         if not out["rows"]:
-            print("no data")
+            print(f"no data: no file was read by {a.min_runs} or more of {len(all_runs)} runs" if a.mode == "carried" else "no data")
+        if a.mode in ("daily", "weekly") and undated:
+            print(f"left out: {undated} calls without a date")
+        if a.mode == "why":
+            print(read)
+        elif any(stats[k] for k in ("out_of_scope", "lines_in_another_folder", "copied_calls", "bad_lines")):
+            print(read, file=sys.stderr)
     return 0
 
 

@@ -2,6 +2,22 @@
 
 All notable changes to Token usage analyst are listed here. Versions follow semantic versioning.
 
+## v0.6.0
+
+- New: `usage_meter.py why` prints eight splits, each with a threshold and the change that fits: helpers against the main
+  session, the heaviest sessions, cache writes, starting load, calls above the warn line, large tool results, files many runs
+  read and top effort. `references/why-thresholds.md` explains them.
+- New: run it with no options. It reads Claude Code's folder for the project you are in. `--all-projects` reads everything.
+- Fixed: a session that ran one command in another folder lost everything after that command, without a word. It is now
+  counted whole and the note says how many lines ran elsewhere.
+- Fixed: when one call was logged on several lines, the first, partial output count was kept. The last one counts now.
+- Fixed: a resumed session that copied earlier lines into a second file was counted twice.
+- Fixed: `weekly` put a session of two weeks in the first week only.
+- Fixed: a mistyped id in `run` printed zeros and ended as fine. It now says no run has that id (exit code 1).
+- Fixed: "no data" ended with exit code 0 when no file was in scope. It is 2 now and says how many files were read.
+- Fixed: a price table with a missing price counted that kind of token as free. It is refused now.
+- Older figures from this script can be too low (the first three) or too high (the copied lines). Run them again.
+
 ## v0.5.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.
