@@ -2,6 +2,10 @@
 
 All notable changes to Token usage analyst are listed here. Versions follow semantic versioning.
 
+## v0.3.1
+
+- One placeholder in the unused tools reference reworded.
+
 ## v0.3.0
 
 - Added `references/unused-and-list-price.md`: money wording and the unused connections check.

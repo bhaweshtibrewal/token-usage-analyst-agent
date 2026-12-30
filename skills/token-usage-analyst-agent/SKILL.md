@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/token-usage-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # Token Usage Analyst Agent
