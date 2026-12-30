@@ -2,12 +2,14 @@
 
 ## Say what a money figure is
 
-Most meters multiply tokens by a public price per token. A team on a fixed plan never pays that amount.
+Most meters multiply tokens by a public price per token. A team on a fixed plan is not
+billed that way, except for any extra usage its plan charges for.
 
 - Write "worth about <amount> at list price, not your bill" unless you hold the invoice.
 - Name the price source and its date. Count a model with no price as unknown, not as zero.
 - Lead with tokens and share of the total. Use money for comparing work, not for reporting spend.
-- Show cache reads apart. They are often most of the tokens and a small part of the cost.
+- Show cache reads apart. Each one costs far less than a fresh token, but there can be so many that
+  they are still the largest line.
 - If two folders can hold the same session, prove you did not count it twice.
 
 ## Unused connections and skills

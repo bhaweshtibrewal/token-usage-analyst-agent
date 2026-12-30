@@ -2,6 +2,10 @@
 
 All notable changes to Token usage analyst are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Added `references/unused-and-list-price.md`: money wording and the unused connections check.
+
 ## v0.2.0
 
 - New README: what it does is shown first, with every earlier section kept below.
@@ -11,7 +15,6 @@ All notable changes to Token usage analyst are listed here. Versions follow sema
 
 ## Unreleased
 
-- Added `references/unused-and-list-price.md`: money wording and the unused connections check.
 - Fixed `usage_meter.py daily`: a run that spans midnight is now split by day instead of counted in full on both days.
 - Corrected the worked example (9 of 19 launches untagged, 47%, which changes the conclusion) and said plainly that the meter does not print the report splits.
 
