@@ -1,13 +1,13 @@
 ---
 name: token-usage-analyst-agent
 description: >-
-  Measures how a team of AI agents spends tokens, for Claude Code usage and similar agent tools. Runs a shipped read-only, counts-only usage meter over JSONL transcripts (daily, weekly, carried files and one run), keeps fresh input, cache writes, cache hits and output apart, tracks peak context window per run, groups runs by a configurable task tag and adds an optional token cost view from a dated price table. Writes a weekly counts-only report and answers what one run cost with the command that printed the numbers. Use it for a weekly token report, a token cost question or a cache hits and context window check.
+  Use when you want to know where AI agent tokens go: a weekly token report for Claude Code or a similar agent tool, what one run or feature cost, how good the cache hits are, which runs came close to the context window limit or which files many runs keep reading. Also for setting up a usage meter over JSONL transcripts and grouping runs by task tag. A read-only script prints counts and never the text of a conversation. It keeps fresh input, cache writes, cache reads and output apart. Not for deciding what to change (use token-optimization-lead-agent) or metering your product's customers (use usage-metering-engineer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/token-usage-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Token Usage Analyst Agent
@@ -187,8 +187,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `token-usage-analyst-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/token-usage-analyst-agent and opens a pull request that adds the
-  text to `skills/token-usage-analyst-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/token-usage-analyst-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 

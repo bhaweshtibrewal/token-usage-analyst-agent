@@ -1,25 +1,88 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Token Usage Analyst Agent: A read-only token meter and weekly counts by role and task. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <img src="assets/header-light.png" alt="Token Usage Analyst Agent: A read-only token meter and weekly counts by role and task. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Token Usage Analyst Agent: AI token usage tracker
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/token-usage-analyst-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/token-usage-analyst-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/token-usage-analyst-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/token-usage-analyst-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/token-usage-analyst-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/token-usage-analyst-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/token-usage-analyst-agent/SKILL.md)
+<h3>See where your AI agents spend tokens without exposing what they wrote.</h3>
 
-**Works with**
+Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.2.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/token-usage-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
-[Install](#quick-install) · [MCP](#use-it-over-mcp) · [What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [When to use it](#when-to-use-it) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+<h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">All 115 AI agents</a></h3>
+
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of usage_meter.py: a week of agent runs by task, with one export-feature run past the 400,000 token limit." width="100%"></picture></p>
 
 </div>
 
 **Token Usage Analyst Agent** is a free, open-source AI agent skill. It builds and runs a read-only agent token meter and writes weekly counts-only reports by role and task tag with a command beside every figure. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+## What it does
+
+<h3>What one task cost</h3>
+
+<img align="right" src="assets/row-1.svg" alt="What one task cost: a captured run" width="470">
+
+Pick a run or a task and get the cost of each kind of token, with the date the prices were read.
+
+<br clear="all">
+
+<h3>The files every run reads again</h3>
+
+<img align="right" src="assets/row-2.svg" alt="The files every run reads again: a captured run" width="470">
+
+It names the files read by three or more runs, so you know what to split first.
+
+<br clear="all">
+
+<h3>It stays inside your project</h3>
+
+<img align="right" src="assets/row-3.svg" alt="It stays inside your project: a captured run" width="470">
+
+Transcripts from a folder you did not name are skipped. No match gives "no data", not a guess.
+
+<br clear="all">
+
+**What it won't do:** deciding what to change (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)) or metering your product's customers (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
+The skill turns your coding agent into a token usage analyst for a team of AI agents. It:
+
+1. Ships a read-only, counts-only usage meter (`scripts/usage_meter.py`, standard library only) with daily, weekly, carried and run modes over JSONL transcripts.
+2. Keeps the four token kinds apart (fresh input, cache writes, cache hits and output) and tracks peak context window per run.
+3. Groups runs by a configurable task tag (`--tag-regex`; untagged otherwise).
+4. Adds an optional token cost view from a dated price table, still printed per token kind.
+5. Turns team-specific rules (a hard context limit, whole-suite test runs, messages between agents) into opt-in flags.
+6. Writes a weekly counts-only report and appends a usage ledger so history survives transcript cleanup.
+7. Answers one-off questions with the exact command that printed the numbers.
+
+It never prints transcript text. The references folder holds the meter spec, the transcript fields and field map, the
+weekly report template and a worked example. Run the tests with `python3 -I tests/run_all.py`.
+
+</details>
+
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
+
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/token-usage-analyst-agent
+cd token-usage-analyst-agent/examples
+python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py weekly --transcripts logs/ --scope /work/app --hard-limit 400000 | tr -s ' ' | cut -d' ' -f1-5,10
+python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py run invoice-fix --transcripts logs/ --scope /work/app --prices prices.json
+python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py carried --transcripts logs/ --scope /work/app
+python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py daily --transcripts logs/ --scope /work/other
+```
+
+</details>
 
 ## Quick install
 
@@ -45,39 +108,15 @@ claude mcp add crew -- npx -y bhaweshtibrewal-crew
 
 Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
 
-## What it does
+<details>
+<summary><b>First run, how it works and the rules it follows</b></summary>
 
-The skill turns your coding agent into a token usage analyst for a team of AI agents. It:
+## First run
 
-1. Ships a read-only, counts-only usage meter (`scripts/usage_meter.py`, standard library only) with daily, weekly, carried and run modes over JSONL transcripts.
-2. Keeps the four token kinds apart (fresh input, cache writes, cache hits and output) and tracks peak context window per run.
-3. Groups runs by a configurable task tag (`--tag-regex`; untagged otherwise).
-4. Adds an optional token cost view from a dated price table, still printed per token kind.
-5. Turns team-specific rules (a hard context limit, whole-suite test runs, messages between agents) into opt-in flags.
-6. Writes a weekly counts-only report and appends a usage ledger so history survives transcript cleanup.
-7. Answers one-off questions with the exact command that printed the numbers.
-
-It never prints transcript text. The references folder holds the meter spec, the transcript fields and field map, the
-weekly report template and a worked example. Run the tests with `python3 -I tests/run_all.py`.
-
-## When to use it
-
-The skill loads when a request looks like one of these:
-
-- "Build a usage meter for our agent transcripts."
-- "Write this week's token report."
-- "Which runs went past their context limit?"
-- "How much did this one run use?"
-- "Which files get read in full by many runs?"
-
-## Example prompts
-
-```text
-Build a read-only usage meter for our agent transcripts, counts only.
-Write this week's token report from the meter's weekly mode.
-How much context did the run tagged [export-feature] peak at, and what did it cost?
-How good are our cache hits this week? Use the meter, counts only.
-```
+On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
+`.crew/token-usage-analyst-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
+defaults. It finds your transcripts folder and reads one sample for tool names, then asks which folders are in scope and where the hard line sits. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
+variable names.
 
 ## How it works
 
@@ -99,12 +138,34 @@ From `SKILL.md`, word for word:
 - Leave transcripts where they are, untouched. Keep secrets out of all output.
 - Stay inside your own budget. When you reach it, write your hand-off and stop.
 
-## First run
+</details>
 
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/token-usage-analyst-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It finds your transcripts folder and reads one sample for tool names, then asks which folders are in scope and where the hard line sits. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+<details>
+<summary><b>When to use it and example prompts</b></summary>
+
+## When to use it
+
+The skill loads when a request looks like one of these:
+
+- "Build a usage meter for our agent transcripts."
+- "Write this week's token report."
+- "Which runs went past their context limit?"
+- "How much did this one run use?"
+- "Which files get read in full by many runs?"
+
+## Example prompts
+
+```text
+Build a read-only usage meter for our agent transcripts, counts only.
+Write this week's token report from the meter's weekly mode.
+How much context did the run tagged [export-feature] peak at, and what did it cost?
+How good are our cache hits this week? Use the meter, counts only.
+```
+
+</details>
+
+<details>
+<summary><b>Use it with Claude, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents</b></summary>
 
 ## Use it with
 
@@ -112,7 +173,7 @@ Token Usage Analyst Agent is one folder in the open Agent Skills format (`skills
 
 | Where | How to add it | Docs |
 |---|---|---|
-| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/xtarvrse-skills` then `/plugin install token-usage-analyst-agent@xtarvrse-skills` or copy `skills/token-usage-analyst-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/ai-agents` then `/plugin install token-usage-analyst-agent@bhaweshtibrewal` or copy `skills/token-usage-analyst-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | Claude apps (web, desktop, mobile) | Zip `skills/token-usage-analyst-agent/` and upload it as a skill, with code execution on | [Using skills](https://support.claude.com/en/articles/12512180-using-skills-in-claude) |
 | Claude API | Upload the folder with the Skills API (`/v1/skills`) | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) |
 | ChatGPT (Business, Enterprise, Healthcare and Edu) | Skills, then Add, then Upload from your computer | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
@@ -135,15 +196,20 @@ mkdir -p ~/.agents/skills && cp -R token-usage-analyst-agent/skills/token-usage-
 
 Helper scripts run only where the agent can run code. The Gemini app and the Claude API give them no internet access.
 
+</details>
+
+<details>
+<summary><b>FAQ</b></summary>
+
 ## FAQ
 
 ### What is Token Usage Analyst Agent?
 
-Token Usage Analyst Agent is a free, open-source AI agent skill published as part of Xtarvrse Skills. It builds and runs a read-only agent token meter and writes weekly counts-only reports by role and task tag with a command beside every figure.
+Token Usage Analyst Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It builds and runs a read-only agent token meter and writes weekly counts-only reports by role and task tag with a command beside every figure.
 
 ### Is Token Usage Analyst Agent a Claude skill?
 
-Yes. Token Usage Analyst Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the Xtarvrse marketplace.
+Yes. Token Usage Analyst Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the crew marketplace.
 
 ### Does Token Usage Analyst Agent work with ChatGPT and Gemini?
 
@@ -165,13 +231,18 @@ Run `npx skills add bhaweshtibrewal/token-usage-analyst-agent`. The other routes
 
 Yes. It is licensed under Apache-2.0, so it can be used, changed and shared, in commercial work too.
 
+</details>
+
+<details>
+<summary><b>Every install route</b></summary>
+
 ## Install
 
-### 1. From the Xtarvrse marketplace (all skills)
+### 1. From the crew marketplace (all agents)
 
 ```text
-/plugin marketplace add bhaweshtibrewal/xtarvrse-skills
-/plugin install token-usage-analyst-agent@xtarvrse-skills
+/plugin marketplace add bhaweshtibrewal/ai-agents
+/plugin install token-usage-analyst-agent@bhaweshtibrewal
 ```
 
 ### 2. From this repo alone
@@ -203,6 +274,11 @@ tool is under [Use it with](#use-it-with). An agent that does not load skills ca
 
 Installer commands change between versions. If one fails, check it against your tool's docs.
 
+</details>
+
+<details>
+<summary><b>Repo layout and checks</b></summary>
+
 ## Repo layout
 
 ```text
@@ -215,7 +291,7 @@ tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/marketplace.json   single-plugin marketplace
 .github/workflows/check.yml       CI: lint, skill format check, tests, gitleaks
 CHANGELOG.md                      release notes
-assets/                           banner and social preview images
+assets/                           header, demo and social preview images
 llms.txt                          a short map of this repo for coding agents
 CITATION.cff                      how to cite this repo
 .github/repo-meta.json            GitHub description and topics
@@ -232,6 +308,8 @@ pip install skills-ref && agentskills validate skills/token-usage-analyst-agent 
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
 
 ## About the maker
 
@@ -251,4 +329,4 @@ Apache License 2.0. See `LICENSE` and `NOTICE`. To cite this repo, use `CITATION
 
 Token Usage Analyst Agent, Copyright 2026 Bhawesh Tibrewal.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/ai-agents) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
