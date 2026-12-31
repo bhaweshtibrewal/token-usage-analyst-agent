@@ -2,6 +2,12 @@
 
 All notable changes to Token usage analyst are listed here. Versions follow semantic versioning.
 
+## v0.7.3
+
+- The page has a new title: "Token Usage Analyst: know why your AI bill went up". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.7.2
 
 - Fixed: names of models, files and folders from a log went to your screen with control codes and invisible characters. They are taken out now.
