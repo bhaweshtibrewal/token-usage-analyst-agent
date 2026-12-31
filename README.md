@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/token-usage-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.7.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/token-usage-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,11 +19,35 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Token Usage Analyst Agent** is a free, open-source AI agent skill. It shows where the tokens of your AI agents go, which part is out of line and what to try first, with a read-only meter and a command beside every figure. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Token Usage Analyst Agent** is a free, open-source AI agent skill. It says why this week of AI agent work cost more than the last, in dollars per cause, with a read-only meter and a command beside every figure. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
 
-**Where do my tokens go, and which part is out of line?** One command in your project folder:
+**This week cost twice as much. Why?** One command in your project folder:
+
+```text
+$ python3 scripts/usage_meter.py compare
+COST MORE: about $11.84 against $4.70 (+152%), worth at list price, not a bill
+  2026-09-06 to 2026-09-10: 158 calls in 7 runs on 5 days
+  2026-09-01 to 2026-09-05: 82 calls in 7 runs on 5 days
+
+WHERE THE DIFFERENCE OF +$7.14 COMES FROM
+      +$4.36  calls per run
+      +$2.08  context sent again with every call
+      +$0.40  dearer or cheaper models and cache time
+      +$0.26  text written to the cache
+...
+  without day07-acme this period is $3.70 (-21%). One session, not a habit: look at that one
+```
+
+Shortened, from the invented logs in `examples/acme` (five days against five). The causes add up to the difference. Prices are dated list
+prices and not your bill. It cannot see whether the work was worth it. `--save weeks.csv` keeps one line per week.
+
+**Which of the three?** What to save first over everything: [Token Optimization Lead](https://github.com/bhaweshtibrewal/token-optimization-lead-agent). Why this week cost
+more than the last: [Token Usage Analyst](https://github.com/bhaweshtibrewal/token-usage-analyst-agent). What happened inside one run:
+[Usage Metering Engineer](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent).
+
+**No week before?** `why` shows which part of one period is out of line:
 
 ```text
 $ python3 scripts/usage_meter.py why
@@ -70,7 +94,8 @@ Transcripts from a folder you did not name are skipped. No match gives "no data"
 
 The skill shows where the tokens of your AI agents go. It:
 
-1. **Answers "why" on day one.** `scripts/usage_meter.py why` prints eight splits, each with a threshold and a first change.
+1. **Compares two weeks.** `scripts/usage_meter.py compare` splits the difference into causes that add up and names the session behind it.
+   Without an earlier week, `why` prints eight splits, each with a threshold and a first change.
 2. Weighs every token by its list price, because cached tokens look huge and cost little.
 3. Counts daily, weekly, per task tag, per run and the files many runs read.
 4. Counts one API call once, also when it is logged on several lines or copied by a resumed session.
@@ -129,7 +154,7 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-You get the eight splits first, before any question. Then the skill reads `.crew/profile.md` (shared by every crew member) and
+You get the comparison of two weeks first, before any question. Then the skill reads `.crew/profile.md` (shared by every crew member) and
 `.crew/token-usage-analyst-agent.md` if they exist and asks at most 2 short questions with defaults: which other project folders count and
 at what size a session is too long. Skip any question, or say "reconfigure" later. No secrets are stored, only
 environment variable names.
@@ -147,7 +172,7 @@ From `SKILL.md`, word for word:
 
 - Counts only: numbers, ids, tags, file names and tool names. Transcript text is never shown or saved.
 - If the meter did not print it, it does not go in the report. "No data" and "not measured" are answers.
-- The four kinds of token (fresh input, cache write, cache read, output) stay apart. Compare them only by cost, as `why` does.
+- The four kinds of token (fresh input, cache write, cache read, output) stay apart. Compare them only by cost, as the script does.
 - A share of cost uses list prices with a date. It is "worth about", never "your bill" (`references/unused-and-list-price.md`).
 - Thresholds are rules of thumb. Say so when one decides something.
 - Only projects in scope. A session belongs to the folder it started in.

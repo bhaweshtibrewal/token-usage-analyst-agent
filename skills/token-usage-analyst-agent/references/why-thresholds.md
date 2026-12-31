@@ -25,6 +25,9 @@ Sources, read 31 Dec 2026:
   (https://code.claude.com/docs/en/context-window). 30,000 is about four times that.
 - How long the cache lives and what ends it: https://code.claude.com/docs/en/prompt-caching.
 
+Use `why` when there is no earlier period to compare with. With one, `compare` is the better question: a week that is over every
+threshold and cheaper than the last needs no change today.
+
 ## What it does not see
 
 - Pictures in tool results and work outside these logs. Tool output is estimated at 4 characters per token.

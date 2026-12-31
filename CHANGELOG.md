@@ -2,6 +2,14 @@
 
 All notable changes to Token usage analyst are listed here. Versions follow semantic versioning.
 
+## v0.7.0
+
+- New: `usage_meter.py compare` sets the last days against the same number before and splits the difference in dollars into seven
+  causes that add up to it. It names the dearest sessions, says what the week would have been without the first one and calls a
+  change under 10% "about the same". `--save` keeps one line per period.
+- Changed: comparing weeks is now this agent's one job. `why` stays for the case without an earlier week.
+- One line says which of the three token agents to open for which question.
+
 ## v0.6.0
 
 - New: `usage_meter.py why` prints eight splits, each with a threshold and the change that fits: helpers against the main

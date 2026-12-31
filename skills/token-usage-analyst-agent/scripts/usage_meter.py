@@ -2,9 +2,11 @@
 """Read-only, counts-only token usage meter for agent transcripts (JSON Lines, one event per line).
 
 Python standard library only. It reads transcript files and prints numbers, ids, tags, file paths and tool names.
-It never prints or saves message text, tool inputs (beyond a file path) or tool results. It never writes a file.
+It never prints or saves message text, tool inputs (beyond a file path) or tool results. It writes no file, except one line per period
+with compare --save.
 
 Modes:
+    compare          this week against the week before: the difference split into causes that add up to it
     why              where the tokens go: eight splits, each with a threshold and the change that fits
     daily            one line per day
     weekly           per ISO week: totals, then one row per task tag
@@ -12,6 +14,8 @@ Modes:
     run <id>         one run, session or tag
 
 Examples:
+    python3 usage_meter.py compare                    # the last 7 full days against the 7 before, this folder
+    python3 usage_meter.py compare --days 14 --save token-weeks.csv
     python3 usage_meter.py why                       # this folder's Claude Code logs
     python3 usage_meter.py why --all-projects --since 2026-12-01
     python3 usage_meter.py weekly --transcripts ~/agent-logs --scope /work/my-project
@@ -29,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import datetime as dt
 import json
 import pathlib
@@ -329,6 +334,116 @@ def why(runs, args) -> list[list[str]]:
     return rows
 
 
+KINDS = ("fresh_input", "cache_write", "cache_read", "output")
+CAUSES = {
+    "sessions": ("more or fewer runs (sessions and helpers)", "ask which runs could have been merged or skipped"),
+    "calls": ("calls per run", "one job per session; a list of ten small fixes in one message costs one start and few calls"),
+    "cache_read": ("context sent again with every call", "save state in a file, clear and go on from the file"),
+    "cache_write": ("text written to the cache", "clear before a break, shorter start, the last 100 lines and not the whole output"),
+    "fresh_input": ("new input outside the cache", "look for a tool that switches the cache off or changes the start of the prompt"),
+    "output": ("length of the answers", "ask for the change only, a lower effort for simple steps"),
+    "price": ("dearer or cheaper models and cache time", "check which model the new runs start with"),
+}
+
+
+def add_up(runs, prices):
+    """One period: cost and tokens per kind, calls, runs, calls without a price."""
+    s = {"cost": [0.0] * 4, "tok": [0] * 4, "calls": 0, "runs": set(), "days": set(), "unpriced": collections.Counter(),
+         "per": collections.Counter(), "peak": {}, "models": collections.Counter()}
+    for r in runs:
+        for rec in r.records:
+            w = weigh(rec, prices)
+            if w is None:
+                s["unpriced"][rec["model"]] += 1
+                continue
+            s["cost"] = [a + b for a, b in zip(s["cost"], w)]
+            s["tok"] = [a + b for a, b in zip(s["tok"], rec["vals"])]
+            s["calls"] += 1
+            s["runs"].add(r.key)
+            s["days"] |= r.days
+            s["per"][r.session] += sum(w)
+            s["models"][model_key(rec["model"])] += sum(w)
+            s["peak"][r.session] = max(s["peak"].get(r.session, 0), sum(rec["vals"][:3]))
+    return s
+
+
+def split_change(a, b) -> dict[str, float]:
+    """The change in cost from a to b, booked to causes. Exact: the parts add up to the change.
+
+    Order: number of runs, calls per run, tokens per call of each kind (all at the first period's price), then price."""
+    n1, n2, r1, r2 = a["calls"], b["calls"], len(a["runs"]), len(b["runs"])
+    per_call = sum(a["cost"]) / n1
+    out = {"sessions": (r2 - r1) * (n1 / r1) * per_call, "calls": (n2 - r2 * n1 / r1) * per_call, "price": 0.0}
+    for k, name in enumerate(KINDS):
+        p2 = b["cost"][k] / b["tok"][k] if b["tok"][k] else 0.0
+        p1 = a["cost"][k] / a["tok"][k] if a["tok"][k] else p2
+        out[name] = (b["tok"][k] - n2 * a["tok"][k] / n1) * p1
+        out["price"] += b["tok"][k] * (p2 - p1)
+    return out
+
+
+def compare(runs, a, first, middle, last):
+    """Lines for the screen and the row for --save. Needs runs split by day."""
+    prices = list_prices()
+    old = add_up([r for r in runs if min(r.days, default="") < middle], prices)
+    new = add_up([r for r in runs if min(r.days, default="") >= middle], prices)
+    before = (dt.date.fromisoformat(middle) - dt.timedelta(days=1)).isoformat()
+    if not old["calls"] or not new["calls"]:
+        empty = f"{first} to {before}" if not old["calls"] else f"{middle} to {last}"
+        return None, None, f"nothing to compare: no priced call from {empty}. Try other --days, or: why"
+    c1, c2 = sum(old["cost"]), sum(new["cost"])
+    diff = c2 - c1
+    parts = split_change(old, new)
+    order = sorted(parts, key=lambda k: -parts[k] if diff > 0 else parts[k])
+    same = abs(diff) < 0.1 * c1
+    head = "ABOUT THE SAME" if same else "COST MORE" if diff > 0 else "COST LESS"
+    lines = [f"{head}: about ${c2:,.2f} against ${c1:,.2f} ({diff / c1:+.0%}), worth at list price, not a bill",
+             f"  {middle} to {last}: {new['calls']} calls in {len(new['runs'])} runs on {len(new['days'])} days",
+             f"  {first} to {before}: {old['calls']} calls in {len(old['runs'])} runs on {len(old['days'])} days", "",
+             f"WHERE THE DIFFERENCE OF {'-' if diff < 0 else '+'}${abs(diff):,.2f} COMES FROM"]
+    for k in sorted(parts, key=lambda k: -abs(parts[k])):
+        if abs(parts[k]) >= 0.005:
+            amount = f"{'-' if parts[k] < 0 else '+'}${abs(parts[k]):,.2f}"
+            lines.append(f"  {amount:>10}  {CAUSES[k][0]}")
+    ctx = [sum(s["tok"][:3]) / s["calls"] for s in (old, new)]
+    lines += [f"  an average call carried {ctx[1]:,.0f} tokens, before {ctx[0]:,.0f}", "", "DEAREST SESSIONS NOW"]
+    for k, v in new["per"].most_common(3):
+        lines.append(f"  {re.sub(r'[^A-Za-z0-9_.-]', '?', k)[:36]}: ${v:,.2f}, {v / c2:.0%} of the period, up to {new['peak'][k]:,} tokens")
+    best, v = new["per"].most_common(1)[0]
+    if not same and diff > 0 and v > 0.5 * diff:
+        rest = c2 - v
+        lines.append(f"  without {re.sub(r'[^A-Za-z0-9_.-]', '?', best)[:36]} this period is ${rest:,.2f} ({(rest - c1) / c1:+.0%}). One session, not a habit: look at that one")
+    lines.append("")
+    lines.append("CHANGE: none needed for the total. Look again next period" if same or diff < 0 else f"CHANGE: {CAUSES[order[0]][1]}")
+    thin = [f"{n} has {s['calls']} calls on {len(s['days'])} days" for n, s in (("the first period", old), ("the last period", new)) if s["calls"] < 30 or len(s["days"]) < 3]
+    if thin:
+        lines.append("THIN: " + " and ".join(thin) + ". Too little to call it a trend")
+    gone = old["unpriced"] + new["unpriced"]
+    if gone:
+        lines.append("NOT IN THESE SUMS, no price: " + ", ".join(f"{m} ({n} calls)" for m, n in gone.items()))
+    row = [middle, last, f"{c2:.2f}", str(new["calls"]), str(len(new["runs"])), f"{ctx[1]:.0f}", f"{diff / c1:+.0%}", "about the same" if same else CAUSES[order[0]][0]]
+    return lines, row, ""
+
+
+SAVE_HEAD = ["from", "to", "list_dollars", "calls", "runs", "tokens_per_call", "change", "biggest_cause"]
+
+
+def save_row(path, row) -> str:
+    """Add one line for the period. A period that is there stays as it is. Another file is refused."""
+    p = pathlib.Path(path)
+    lines = []
+    if p.exists() and p.stat().st_size:
+        with open(p, newline="", encoding="utf-8-sig") as fh:
+            lines = list(csv.reader(fh))
+        if lines[0] != SAVE_HEAD:
+            raise ValueError(f"{p.name} is not a file of this script. Nothing was written")
+        if any(x[:2] == row[:2] for x in lines):
+            return f"{p.name} has this period already. Nothing was written"
+    with open(p, "a", newline="", encoding="utf-8") as fh:
+        csv.writer(fh).writerows(([] if lines else [SAVE_HEAD]) + [row])
+    return f"saved to {p.name}: {len(lines) or 1} period(s)"
+
+
 def cost_columns(runs, prices) -> list[str]:
     if not prices:
         return []
@@ -418,13 +533,15 @@ def _with_crew_profile(argv):
 def main(argv=None) -> int:
     argv = _with_crew_profile(sys.argv[1:] if argv is None else list(argv))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["why", "daily", "weekly", "carried", "run"])
+    ap.add_argument("mode", choices=["compare", "why", "daily", "weekly", "carried", "run"])
     ap.add_argument("run_id", nargs="?", help="for mode run: a run id, session id or tag")
     ap.add_argument("--transcripts", default="~/.claude/projects",
                     help="folder of .jsonl transcripts (searched recursively; default: Claude Code's folder)")
     ap.add_argument("--scope", action="append", help="project folder in scope (repeatable; default: the folder you are in)")
     ap.add_argument("--all-projects", action="store_true", help="count every project in the transcripts folder")
     ap.add_argument("--warn-line", type=int, default=200_000, help="why: context size above which a call is counted as heavy")
+    ap.add_argument("--days", type=int, default=7, help="compare: days in each of the two periods (default 7)")
+    ap.add_argument("--save", help="compare: add one line for this period to a CSV")
     ap.add_argument("--since", help="YYYY-MM-DD")
     ap.add_argument("--until", help="YYYY-MM-DD")
     ap.add_argument("--tag-regex", default=DEFAULT_TAG_REGEX,
@@ -439,6 +556,12 @@ def main(argv=None) -> int:
     ap.add_argument("--field-map", help="JSON file overriding FIELD_MAP keys for another tool's format")
     ap.add_argument("--json", action="store_true", help="print JSON instead of lines")
     a = ap.parse_args(argv)
+    if a.mode == "compare" and (a.days < 1 or a.since):
+        print("compare takes --days (1 or more) and --until, not --since", file=sys.stderr)
+        return 2
+    if a.save and a.mode != "compare":
+        print("--save works with compare", file=sys.stderr)
+        return 2
     if a.mode == "run" and not a.run_id:
         print("mode run needs a run id, session id or tag", file=sys.stderr)
         return 2
@@ -462,7 +585,11 @@ def main(argv=None) -> int:
     except (OSError, ValueError) as e:
         print(f"price table or field map: {e}", file=sys.stderr)
         return 2
-    runs, launches, stats = load(a, fm, by={"daily": "day", "weekly": "week"}.get(a.mode, ""))
+    if a.mode == "compare":  # full days only: today is not over, so the last day is yesterday (days are UTC, as in the logs)
+        end = dt.date.fromisoformat(a.until) if a.until else dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)
+        a.until, middle = end.isoformat(), (end - dt.timedelta(days=a.days - 1)).isoformat()
+        a.since = (end - dt.timedelta(days=2 * a.days - 1)).isoformat()
+    runs, launches, stats = load(a, fm, by={"daily": "day", "weekly": "week", "compare": "day"}.get(a.mode, ""))
     read = (f"read: {stats['files']} files, {stats['in_scope']} in scope, {stats['out_of_scope']} from another folder"
             + (f", {stats['lines_in_another_folder']} lines run in another folder and counted" if stats["lines_in_another_folder"] else "")
             + (f", {stats['copied_calls']} copied lines left out" if stats["copied_calls"] else "")
@@ -476,6 +603,23 @@ def main(argv=None) -> int:
     out: dict = {"mode": a.mode, "read": read, "rows": []}
     all_runs = list(runs.values())
     undated = sum(len(r.calls) for r in all_runs if not r.days)
+    if a.mode == "compare":
+        lines, row, problem = compare(all_runs, a, a.since, middle, a.until)
+        if problem:
+            print(f"{problem}\n{read}", file=sys.stderr)
+            return 2
+        try:
+            saved = save_row(a.save, row) if a.save else ""
+        except (OSError, ValueError, csv.Error) as e:
+            print(f"--save: {e}", file=sys.stderr)
+            return 2
+        if a.json:
+            print(json.dumps({"mode": "compare", "read": read, "rows": [dict(zip(SAVE_HEAD, row))]}, indent=2))
+        else:
+            print("\n".join(lines + [read]))
+        if saved:
+            print(saved, file=sys.stderr)
+        return 0
     if a.mode == "why":
         out["rows"] = why(all_runs, a)
     elif a.mode == "daily":

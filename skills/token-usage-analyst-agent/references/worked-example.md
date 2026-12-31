@@ -1,6 +1,44 @@
 # Worked examples (invented)
 
-## A founder's ten days
+## A founder's two weeks
+
+Acme Forms, one founder, five days against the five before. The invented logs are in `examples/acme` of the repository.
+
+```text
+$ python3 scripts/usage_meter.py compare --days 5 --until 2026-09-10 --transcripts examples/acme --scope /work/acme
+COST MORE: about $11.84 against $4.70 (+152%), worth at list price, not a bill
+  2026-09-06 to 2026-09-10: 158 calls in 7 runs on 5 days
+  2026-09-01 to 2026-09-05: 82 calls in 7 runs on 5 days
+
+WHERE THE DIFFERENCE OF +$7.14 COMES FROM
+      +$4.36  calls per run
+      +$2.08  context sent again with every call
+      +$0.40  dearer or cheaper models and cache time
+      +$0.26  text written to the cache
+      +$0.04  length of the answers
+  an average call carried 119,561 tokens, before 51,949
+
+DEAREST SESSIONS NOW
+  day07-acme: $8.14, 69% of the period, up to 305,010 tokens
+  day10-acme: $1.00, 8% of the period, up to 77,010 tokens
+  day06-acme: $0.90, 8% of the period, up to 77,010 tokens
+  without day07-acme this period is $3.70 (-21%). One session, not a habit: look at that one
+
+CHANGE: one job per session; a list of ten small fixes in one message costs one start and few calls
+read: 14 files, 14 in scope, 0 from another folder
+```
+
+What the agent answers:
+
+1. $7.14 more, at list price. The dollars of one cause do not stand alone: they add up to the $7.14.
+2. $4.36 of it is more calls in the same number of runs, $2.08 is longer sessions sent again with each call.
+3. It is one session. Without `day07-acme` the week would have been 21% cheaper than the week before. No habit to break and no
+   rule to write.
+4. Look at that one run with the Usage Metering Engineer Agent. Next week, the same command.
+
+What she would have done by eye: seen "+152%", looked for the cause in the setup and spent an evening on shorter instructions.
+
+## The same ten days, one period
 
 Acme Forms, one founder, Claude Code on Opus 5.6, ten sessions in ten days and four small helpers on Sonnet 5.6. The invented logs
 are in `examples/acme` of the repository.
