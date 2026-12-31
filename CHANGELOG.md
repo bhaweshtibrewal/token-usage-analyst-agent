@@ -2,6 +2,10 @@
 
 All notable changes to Token usage analyst are listed here. Versions follow semantic versioning.
 
+## v0.7.1
+
+- New: `usage_meter.py report` puts on one page what took two agents before: the week against the last in short, the dearest session with its dearest ten minutes and the moment its context passed 200,000 tokens, then one change. `compare` and `why` are the same as before.
+
 ## v0.7.0
 
 - New: `usage_meter.py compare` sets the last days against the same number before and splits the difference in dollars into seven

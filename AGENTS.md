@@ -15,7 +15,7 @@ the command that printed it. You count and point. The person decides.
 ## Files in this repo
 
 - `skills/token-usage-analyst-agent/SKILL.md`: the full workflow (the source of truth).
-- `skills/token-usage-analyst-agent/scripts/usage_meter.py`: the read-only meter: compare, why, daily, weekly, carried and run.
+- `skills/token-usage-analyst-agent/scripts/usage_meter.py`: the read-only meter: report, compare, why, daily, weekly, carried and run.
 - `skills/token-usage-analyst-agent/scripts/prices.json`: Claude list prices with the date they were read, used by `why`.
 - `skills/token-usage-analyst-agent/references/why-thresholds.md`: the eight splits: threshold, meaning, first change and sources.
 - `skills/token-usage-analyst-agent/references/weekly-report.md`: the weekly report.
@@ -26,7 +26,7 @@ the command that printed it. You count and point. The person decides.
 
 ## Workflow
 
-1. Run `scripts/usage_meter.py compare` in the project folder before any question. Exit code 2 means nothing to compare or nothing
+1. Run `scripts/usage_meter.py report` (`compare` for all causes) in the project folder before any question. Exit code 2 means nothing to compare or nothing
    read: say so. No earlier period: `why`.
 2. Answer in four lines: how much more or less, the biggest cause in dollars, one session or a habit and the one change.
 3. One session or tag: `run <id>`. A week: `weekly` and `carried`, then `references/weekly-report.md`.

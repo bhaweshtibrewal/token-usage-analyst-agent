@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/token-usage-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.7.0"
+  version: "0.7.1"
 ---
 
 # Token Usage Analyst Agent
@@ -24,11 +24,12 @@ Metering Engineer Agent (`usage-metering-engineer-agent`).
 Run this in the project folder, before any question:
 
 ```bash
-python3 scripts/usage_meter.py compare                  # the last 7 full days against the 7 before
+python3 scripts/usage_meter.py report                   # one page: the week, the dearest session by time, one change
+python3 scripts/usage_meter.py compare                  # the last 7 full days against the 7 before, in full
 python3 scripts/usage_meter.py compare --all-projects --days 14 --save token-weeks.csv
 ```
 
-It splits the difference in dollars at list price into seven causes that add up to it: more runs, more calls per run, more context sent
+`report` is enough for most asks. `compare` has all causes and keeps the history. It splits the difference in dollars at list price into seven causes that add up to it: more runs, more calls per run, more context sent
 again with each call, cache writes, new input, longer answers and dearer models. Then it names the three dearest sessions and
 says what the week would have been without the first one.
 
