@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Token Usage Analyst Agent: A read-only token meter and weekly counts by role and task. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Token Usage Analyst Agent: See why this week of AI agent work cost more than the last, in causes that add up. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Token Usage Analyst Agent: AI token usage tracker
 
-<h3>See where your AI agents spend tokens without exposing what they wrote.</h3>
+<h3>See why this week of AI agent work cost more than the last, in causes that add up.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of usage_meter.py: a week of agent runs by task, with one export-feature run past the 400,000 token limit." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of usage_meter.py: five days cost $11.84 against $4.70, with the difference split into causes and the dearest session named." width="100%"></picture></p>
 
 </div>
 
@@ -47,7 +47,7 @@ Transcripts from a folder you did not name are skipped. No match gives "no data"
 
 <br clear="all">
 
-**What it won't do:** deciding what to change (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)) or metering your product's customers (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)).
+**What it won't do:** ranking what to save in dollars (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)) or taking one dear run apart (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -118,7 +118,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/token-usage-analyst-agent
 cd token-usage-analyst-agent/examples
-python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py weekly --transcripts logs/ --scope /work/app --hard-limit 400000 | tr -s ' ' | cut -d' ' -f1-5,10
+python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py compare --transcripts acme --all-projects --days 5 --until 2026-09-10 | head -18
 python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py run invoice-fix --transcripts logs/ --scope /work/app --prices prices.json
 python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py carried --transcripts logs/ --scope /work/app
 python3 ../skills/token-usage-analyst-agent/scripts/usage_meter.py daily --transcripts logs/ --scope /work/other
