@@ -41,6 +41,7 @@ import json
 import pathlib
 import re
 import sys
+import unicodedata
 
 FIELD_MAP = {
     "session": "sessionId",
@@ -98,6 +99,11 @@ class Run:
         self.records: list[dict] = []   # one per call, in log order: model, vals, w1h, effort
         self.results: list[tuple] = []  # (tool, estimated tokens)
         self.compactions: list[tuple] = []  # (model in use, size before)
+
+
+def plain(text: str) -> str:
+    """Names from a log go to the screen without control codes and invisible characters."""
+    return "".join(c for c in text if unicodedata.category(c) not in ("Cc", "Cf"))
 
 
 def result_tokens(content) -> int:
@@ -655,7 +661,7 @@ def main(argv=None) -> int:
             return 2
         if a.mode == "report":
             page = report(all_runs, a, lines, middle)
-            print(json.dumps({"mode": "report", "read": read, "rows": [x for x in page if x]}, indent=2) if a.json else "\n".join(page + [read]))
+            print(json.dumps({"mode": "report", "read": read, "rows": [x for x in page if x]}, indent=2) if a.json else "\n".join(plain(x) for x in page + [read]))
             return 0
         try:
             saved = save_row(a.save, row) if a.save else ""
@@ -665,7 +671,7 @@ def main(argv=None) -> int:
         if a.json:
             print(json.dumps({"mode": "compare", "read": read, "rows": [dict(zip(SAVE_HEAD, row))]}, indent=2))
         else:
-            print("\n".join(lines + [read]))
+            print("\n".join(plain(x) for x in lines + [read]))
         if saved:
             print(saved, file=sys.stderr)
         return 0
@@ -704,7 +710,7 @@ def main(argv=None) -> int:
         print(json.dumps(out, indent=2))
     else:
         for row in out["rows"]:
-            print("\n    ".join(row) if a.mode == "why" else "  ".join(row))
+            print(("\n    " if a.mode == "why" else "  ").join(plain(x) for x in row))
         if not out["rows"]:
             print(f"no data: no file was read by {a.min_runs} or more of {len(all_runs)} runs" if a.mode == "carried" else "no data")
         if a.mode in ("daily", "weekly") and undated:

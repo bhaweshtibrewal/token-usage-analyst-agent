@@ -9,7 +9,7 @@ authors:
 repository-code: "https://github.com/bhaweshtibrewal/token-usage-analyst-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.7.1"
+version: "0.7.2"
 date-released: 2026-12-31
 keywords:
   - "AI token usage tracker"

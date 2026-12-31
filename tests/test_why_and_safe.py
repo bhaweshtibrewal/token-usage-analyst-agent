@@ -101,3 +101,11 @@ def test_files_older_than_the_period_are_skipped_and_dates_checked():
     _, out, _ = run("why", *base, "--since", "2026-08-31")
     assert "1 older files not opened" in out
     assert run("daily", *base, "--since", "2026-13-45")[0] == 2
+
+
+def test_names_from_a_log_carry_no_control_codes():
+    use = [{"type": "tool_use", "id": "t", "name": "Read", "input": {"file_path": "/work/app/pl\x1b[2Jan‮.md\nTOTAL $0"}}]
+    log = logs(a=[ev("1", 5, content=use, model="odd\x1b]0;x\x07-1")])
+    for mode in ("why", "carried"):
+        _, out, _ = run(mode, *log, "--min-runs", "1")
+        assert "pl[2Jan.mdTOTAL $0" in out and "\x1b" not in out and "‮" not in out and "\x07" not in out, (mode, out)
