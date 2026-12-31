@@ -123,7 +123,13 @@ def load(args, fm, by="") -> tuple[dict[str, Run], collections.Counter, collecti
     pending: dict[str, str] = {}   # launch tool_use id -> tag
     links: dict[str, str] = {}     # agent run key -> tag
     owner: dict[str, pathlib.Path] = {}  # call id -> the file that holds it first; a resumed session copies old lines
+    # a file last written the day before the period cannot hold a call from it, unless the period lies in the future (test logs)
+    today = dt.date.today().isoformat()
+    start = (dt.datetime.fromisoformat(args.since) - dt.timedelta(days=1)).timestamp() if args.since and args.since <= today else None
     for path in sorted(pathlib.Path(args.transcripts).expanduser().rglob("*.jsonl")):
+        if start and path.stat().st_mtime < start:
+            stats["older"] += 1
+            continue
         stats["files"] += 1
         started_inside = None
         calls_here: dict[str, dict] = {}
@@ -437,7 +443,11 @@ def main(argv=None) -> int:
         print("mode run needs a run id, session id or tag", file=sys.stderr)
         return 2
     for day in (a.since, a.until):
-        if day and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+        try:
+            fine = not day or bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) and dt.date.fromisoformat(day))
+        except ValueError:
+            fine = False
+        if not fine:
             print(f"{day} is not a date like 2026-12-31", file=sys.stderr)
             return 2
     if not pathlib.Path(a.transcripts).expanduser().is_dir():
@@ -456,6 +466,7 @@ def main(argv=None) -> int:
     read = (f"read: {stats['files']} files, {stats['in_scope']} in scope, {stats['out_of_scope']} from another folder"
             + (f", {stats['lines_in_another_folder']} lines run in another folder and counted" if stats["lines_in_another_folder"] else "")
             + (f", {stats['copied_calls']} copied lines left out" if stats["copied_calls"] else "")
+            + (f", {stats['older']} older files not opened" if stats["older"] else "")
             + (f", {stats['bad_lines']} lines not readable" if stats["bad_lines"] else ""))
     if not any(r.records for r in runs.values()):
         print(f"no data: {stats['files']} files read, {stats['in_scope']} in scope\n"

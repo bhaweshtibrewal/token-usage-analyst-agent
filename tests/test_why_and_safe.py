@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -92,3 +93,11 @@ def test_why_prints_no_text_and_no_folder():
         {"type": "tool_result", "tool_use_id": "t", "content": "HIDDEN " * 8000}]}}
     _, out, _ = run("why", *logs(a=[ev("1", 5, content=use), res]), "--min-runs", "1")
     assert "HIDDEN" not in out and "client-x" not in out and "plan.md" in out and "Read 14,000 tokens" in out
+
+
+def test_files_older_than_the_period_are_skipped_and_dates_checked():
+    base = logs(old=[ev("1", 5)], new=[ev("2", 5, session="n")])
+    os.utime(pathlib.Path(base[1]) / "old.jsonl", (1e9, 1e9))
+    _, out, _ = run("why", *base, "--since", "2026-08-31")
+    assert "1 older files not opened" in out
+    assert run("daily", *base, "--since", "2026-13-45")[0] == 2
