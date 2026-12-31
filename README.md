@@ -23,6 +23,35 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>What one task cost</h3>
+
+<img align="right" src="assets/row-1.svg" alt="What one task cost: a captured run" width="470">
+
+Pick a run or a task and get the cost of each kind of token, with the date the prices were read.
+
+<br clear="all">
+
+<h3>The files every run reads again</h3>
+
+<img align="right" src="assets/row-2.svg" alt="The files every run reads again: a captured run" width="470">
+
+It names the files read by three or more runs, so you know what to split first.
+
+<br clear="all">
+
+<h3>It stays inside your project</h3>
+
+<img align="right" src="assets/row-3.svg" alt="It stays inside your project: a captured run" width="470">
+
+Transcripts from a folder you did not name are skipped. No match gives "no data", not a guess.
+
+<br clear="all">
+
+**What it won't do:** deciding what to change (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)) or metering your product's customers (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
 **This week cost twice as much. Why?** One command in your project folder:
 
 ```text
@@ -63,35 +92,6 @@ $ python3 scripts/usage_meter.py why
 
 Shortened, from the invented logs in `examples/acme`. Eight splits, each with a threshold and one change to try. It reads Claude
 Code logs of this folder only and never prints text. It cannot see pictures or whether a run was needed.
-
-<h3>What one task cost</h3>
-
-<img align="right" src="assets/row-1.svg" alt="What one task cost: a captured run" width="470">
-
-Pick a run or a task and get the cost of each kind of token, with the date the prices were read.
-
-<br clear="all">
-
-<h3>The files every run reads again</h3>
-
-<img align="right" src="assets/row-2.svg" alt="The files every run reads again: a captured run" width="470">
-
-It names the files read by three or more runs, so you know what to split first.
-
-<br clear="all">
-
-<h3>It stays inside your project</h3>
-
-<img align="right" src="assets/row-3.svg" alt="It stays inside your project: a captured run" width="470">
-
-Transcripts from a folder you did not name are skipped. No match gives "no data", not a guess.
-
-<br clear="all">
-
-**What it won't do:** deciding what to change (use the [Token Optimization Lead Agent](https://github.com/bhaweshtibrewal/token-optimization-lead-agent)) or metering your product's customers (use the [Usage Metering Engineer Agent](https://github.com/bhaweshtibrewal/usage-metering-engineer-agent)).
-
-<details>
-<summary><b>Everything it does, in full</b></summary>
 
 The skill shows where the tokens of your AI agents go. It:
 
