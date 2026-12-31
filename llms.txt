@@ -1,6 +1,6 @@
 # Token Usage Analyst Agent
 
-> Token Usage Analyst Agent: AI token usage tracker, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It measures how a team of AI agents spends tokens, for Claude Code usage and similar agent tools. Free under Apache-2.0.
+> Token Usage Analyst Agent: AI token usage tracker, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See why this week of AI agent work cost more than the last, in causes that add up. A read-only script splits the difference between two weeks into causes that add up to it, says whether it was one session or a habit and never prints the text of a conversation. It keeps fresh input, cache writes, cache reads and output apart. Free under Apache-2.0.
 
 Token Usage Analyst Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/token-usage-analyst-agent. Apache-2.0. See NOTICE.
