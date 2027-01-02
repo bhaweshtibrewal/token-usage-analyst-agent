@@ -2,28 +2,22 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
 type: software
 title: "Token Usage Analyst Agent"
-abstract: "Token Usage Analyst Agent: AI token usage tracker. It builds and runs a read-only agent token meter and writes weekly counts-only reports by role and task tag with a command beside every figure. Works in Claude Code and any agent that reads AGENTS.md. Free and open source under Apache-2.0."
+abstract: "Token Usage Analyst Agent: AI token usage tracker. It builds and runs a read-only agent token meter and writes weekly counts-only reports by role and task tag with a command beside every figure. Works in any AI assistant or agent that loads Agent Skills or reads AGENTS.md. Free and open source under Apache-2.0."
 authors:
   - given-names: "Bhawesh"
     family-names: "Tibrewal"
 repository-code: "https://github.com/bhaweshtibrewal/token-usage-analyst-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.7.3"
-date-released: 2027-01-01
+version: "0.7.4"
+date-released: 2027-01-02
 keywords:
   - "AI token usage tracker"
-  - "Claude Code token usage"
   - "token meter"
   - "LLM usage report"
   - "agent cost tracking"
   - "token analytics"
-  - "Claude Code skill for token usage"
+  - "AI agent skill for token usage"
   - "AI agent skill"
   - "Agent Skills format"
-  - "Claude skill"
-  - "Claude Code skill"
-  - "ChatGPT skill"
-  - "Gemini skill"
-  - "Codex skill"
   - "AGENTS.md"
